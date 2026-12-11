@@ -11,7 +11,9 @@ pub struct ProcessInfo {
 
 /// Find processes by name using sysinfo.
 pub fn find_by_name(name: &str) -> Vec<ProcessInfo> {
-    let mut sys = System::new();
+    let Ok(mut sys) = System::new() else {
+        return vec![];
+    };
     sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
 
     sys.processes()
@@ -43,7 +45,9 @@ pub fn read_pid_file(path: &str) -> Result<ProcessInfo> {
         .with_context(|| format!("invalid PID in file: {}", path.display()))?;
 
     // Verify the process actually exists
-    let mut sys = System::new();
+    let Ok(mut sys) = System::new() else {
+        anyhow::bail!("failed to initialize process monitor");
+    };
     sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
 
     let sysinfo_pid = sysinfo::Pid::from_u32(pid);

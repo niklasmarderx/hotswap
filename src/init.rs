@@ -149,7 +149,9 @@ fn scan_config_files() -> Vec<String> {
 
 /// Scan for known running processes.
 fn scan_processes() -> Vec<(String, u32)> {
-    let mut sys = System::new();
+    let Ok(mut sys) = System::new() else {
+        return vec![];
+    };
     sys.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
 
     let mut found: Vec<(String, u32)> = Vec::new();
